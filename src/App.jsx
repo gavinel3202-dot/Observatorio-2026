@@ -23,6 +23,7 @@ import {
   ResponsiveContainer,
 } from "recharts";
 import { subscribeRecords, addRecord, firebaseEnabled } from "./dataStore";
+import ComparativoPruebas from "./ComparativoPruebas";
 import {
   tests,
   dimensions,
@@ -82,6 +83,7 @@ export default function App() {
   const [isSaving, setIsSaving] = useState(false);
   const [records, setRecords] = useState([]);
   const [busqueda, setBusqueda] = useState("");
+  const [seguimientoVista, setSeguimientoVista] = useState("individual");
 
   const [person, setPerson] = useState(initialPerson);
   const [scores, setScores] = useState(initialScores);
@@ -482,6 +484,30 @@ const generatePDF = () => {
         {activeTab === "seguimiento" ? (
           <Card>
             <CardContent>
+              <div className="mb-5 flex flex-wrap gap-2" role="group" aria-label="Tipo de seguimiento">
+                {[
+                  { id: "individual", label: "Evolución individual" },
+                  { id: "comparativo", label: "Comparativo por prueba" },
+                ].map((vista) => (
+                  <button
+                    key={vista.id}
+                    type="button"
+                    onClick={() => setSeguimientoVista(vista.id)}
+                    aria-pressed={seguimientoVista === vista.id}
+                    className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${
+                      seguimientoVista === vista.id
+                        ? "bg-indigo-600 text-white shadow"
+                        : "border bg-slate-50 text-slate-700 hover:bg-slate-100"
+                    }`}
+                  >
+                    {vista.label}
+                  </button>
+                ))}
+              </div>
+              {seguimientoVista === "comparativo" ? (
+                <ComparativoPruebas records={records} />
+              ) : (
+                <>
               <h2 className="mb-1 flex items-center gap-2 text-xl font-bold">
                 <TrendingUp className="text-indigo-600" /> Seguimiento por usuario
               </h2>
@@ -510,6 +536,8 @@ const generatePDF = () => {
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
+              )}
+                            </>
               )}
             </CardContent>
           </Card>
